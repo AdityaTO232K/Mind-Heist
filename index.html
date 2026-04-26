@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mind Heist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="neural-bg" aria-hidden="true"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <main class="desktop" id="desktop">
+      <section class="boot-screen" id="boot-screen">
+        <div class="boot-frame">
+          <p class="boot-kicker">NEURO/OS v1.08</p>
+          <h1>Mind Heist</h1>
+          <p class="boot-copy">Neural breach interface armed. Target memory lattice detected.</p>
+          <button class="primary-btn" id="boot-button">Enter System</button>
+        </div>
+      </section>
+
+      <aside class="system-panel">
+        <div class="avatar">
+          <div class="avatar-core">MH</div>
+          <div>
+            <strong>napsterbr</strong>
+            <span>ghost operator</span>
+          </div>
+        </div>
+        <div class="panel-section">
+          <p class="label">Mission</p>
+          <strong>Target 001</strong>
+          <span>Elias Voss</span>
+        </div>
+        <div class="panel-section">
+          <p class="label">Objective</p>
+          <span>Extract the vault phrase before trace reaches 100%.</span>
+        </div>
+        <div class="panel-section">
+          <p class="label">Trace</p>
+          <div class="meter">
+            <div id="trace-bar"></div>
+          </div>
+          <span id="trace-readout">0%</span>
+        </div>
+        <div class="panel-section">
+          <p class="label">Secret</p>
+          <strong id="secret-status">LOCKED</strong>
+        </div>
+        <div class="panel-section compact">
+          <p class="label">System Time</p>
+          <strong id="clock">00:00</strong>
+        </div>
+      </aside>
+
+      <section class="top-rig">
+        <div class="rig-icon"></div>
+        <div>
+          <strong>NEURO/OS</strong>
+          <span>connected: neural relay</span>
+        </div>
+        <div class="rig-status">signal stable</div>
+      </section>
+
+      <section class="window mission-window active" data-window="mission" style="--x: 5vw; --y: 13vh">
+        <header class="window-bar">
+          <span>01</span>
+          <strong>Mission Brief</strong>
+          <button class="window-close" aria-label="Close mission brief">x</button>
+        </header>
+        <div class="window-body brief-grid">
+          <div>
+            <p class="label">Target</p>
+            <h2>Elias Voss</h2>
+            <p>Private banker. Memory vault contains the phrase used to unlock offshore evidence.</p>
+          </div>
+          <div class="intel-card">
+            <span>Risk</span>
+            <strong>Medium</strong>
+          </div>
+          <div class="intel-card">
+            <span>Mind State</span>
+            <strong>Guarded</strong>
+          </div>
+          <div class="intel-card">
+            <span>Reward</span>
+            <strong>850 HEX</strong>
+          </div>
+          <button class="primary-btn wide" data-open="map">Open Neural Map</button>
+        </div>
+      </section>
+
+      <section class="window map-window" data-window="map" style="--x: 31vw; --y: 10vh">
+        <header class="window-bar">
+          <span>02</span>
+          <strong>Neural Map</strong>
+          <button class="window-close" aria-label="Close neural map">x</button>
+        </header>
+        <div class="window-body">
+          <div class="brain-map" id="brain-map">
+            <button class="node unlocked" data-open="pattern" style="--nx: 24%; --ny: 35%">Pattern</button>
+            <button class="node locked" data-open="grid" style="--nx: 58%; --ny: 27%">Cipher</button>
+            <button class="node locked" data-open="fingerprint" style="--nx: 69%; --ny: 63%">Imprint</button>
+            <button class="node locked" data-open="vault" style="--nx: 39%; --ny: 70%">Vault</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="window browser-window" data-window="browser" style="--x: 12vw; --y: 52vh">
+        <header class="window-bar">
+          <span>03</span>
+          <strong>Memory Browser</strong>
+          <button class="window-close" aria-label="Close memory browser">x</button>
+        </header>
+        <div class="window-body memory-list">
+          <div class="toolbar">
+            <span>/targets/voss/memories</span>
+            <button data-open="logs">Logs</button>
+          </div>
+          <button class="memory-file" data-open="pattern">
+            <strong>childhood_loop.mem</strong>
+            <span>Pattern lock active</span>
+          </button>
+          <button class="memory-file locked-file" data-open="grid">
+            <strong>account_room.mem</strong>
+            <span>Cipher required</span>
+          </button>
+          <button class="memory-file locked-file" data-open="fingerprint">
+            <strong>vault_touch.mem</strong>
+            <span>Biometric imprint required</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="window logs-window" data-window="logs" style="--x: 48vw; --y: 48vh">
+        <header class="window-bar">
+          <span>04</span>
+          <strong>Trace Logs</strong>
+          <button class="window-close" aria-label="Close trace logs">x</button>
+        </header>
+        <div class="window-body">
+          <ul class="log-list" id="log-list"></ul>
+          <button class="ghost-btn" id="purge-logs">Purge Noise</button>
+        </div>
+      </section>
+
+      <section class="window puzzle-window" data-window="pattern" style="--x: 38vw; --y: 18vh">
+        <header class="window-bar">
+          <span>05</span>
+          <strong>Cracker: Pattern Lock</strong>
+          <button class="window-close" aria-label="Close pattern lock">x</button>
+        </header>
+        <div class="window-body">
+          <p class="puzzle-copy">Repeat the pulse order to stabilize the first memory gate.</p>
+          <div class="sequence-display" id="sequence-display"></div>
+          <div class="pattern-pad" id="pattern-pad">
+            <button data-tone="A">A</button>
+            <button data-tone="B">B</button>
+            <button data-tone="C">C</button>
+            <button data-tone="D">D</button>
+          </div>
+          <button class="primary-btn" id="play-sequence">Play Sequence</button>
+        </div>
+      </section>
+
+      <section class="window puzzle-window" data-window="grid" style="--x: 28vw; --y: 20vh">
+        <header class="window-bar">
+          <span>06</span>
+          <strong>Cracker: Cipher Grid</strong>
+          <button class="window-close" aria-label="Close cipher grid">x</button>
+        </header>
+        <div class="window-body">
+          <p class="puzzle-copy">Find and lock the two code fragments hidden in the memory grid: <strong>V0SS</strong> and <strong>7A3</strong>.</p>
+          <div class="cipher-grid" id="cipher-grid"></div>
+          <div class="fragment-status" id="fragment-status">0 / 2 fragments locked</div>
+        </div>
+      </section>
+
+      <section class="window puzzle-window" data-window="fingerprint" style="--x: 35vw; --y: 17vh">
+        <header class="window-bar">
+          <span>07</span>
+          <strong>Cracker: Memory Imprint</strong>
+          <button class="window-close" aria-label="Close memory imprint">x</button>
+        </header>
+        <div class="window-body fingerprint-body">
+          <p class="puzzle-copy">Select the imprint that matches the active memory ridge pattern.</p>
+          <div class="fingerprint-target">
+            <div class="print-lines target-print"></div>
+          </div>
+          <div class="print-options" id="print-options"></div>
+        </div>
+      </section>
+
+      <section class="window vault-window" data-window="vault" style="--x: 37vw; --y: 22vh">
+        <header class="window-bar">
+          <span>08</span>
+          <strong>Memory Vault</strong>
+          <button class="window-close" aria-label="Close memory vault">x</button>
+        </header>
+        <div class="window-body vault-body">
+          <p class="label">Extracted Secret</p>
+          <h2 id="vault-text">ACCESS DENIED</h2>
+          <p id="vault-copy">Complete all memory locks to decrypt the vault phrase.</p>
+          <button class="primary-btn" id="extract-secret">Extract Secret</button>
+        </div>
+      </section>
+
+      <nav class="dock">
+        <button data-open="mission">Brief</button>
+        <button data-open="map">Neural Map</button>
+        <button data-open="browser">Memories</button>
+        <button data-open="logs">Logs</button>
+        <button data-open="pattern">Cracker</button>
+      </nav>
+
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+
+    <script src="main.js"></script>
+  </body>
+</html>
